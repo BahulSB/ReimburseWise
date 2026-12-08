@@ -1,0 +1,264 @@
+{
+  "policy_version": "HR-POL-2026.4-REV2",
+  "usd_to_inr": 86.5,
+  "policies": [
+    {
+      "chunk_id": "chk-trv-1.2",
+      "policy_id": "POL-TRV-2026",
+      "section": "Local Conveyance",
+      "clause_id": "TRV-1.2",
+      "allowed_roles": ["Intern", "Full-Time", "Executive"],
+      "content": "Official local cab transit via Uber, Ola, or registered radio taxis is reimbursable against GST-compliant e-receipts. Maximum reimbursement ceilings apply strictly by role tier: Intern Rs. 800 per day with manager pre-approval; Full-Time Rs. 2,500 per trip for client visits or airport transfers; Executive actuals with digital receipt and no daily cap. Daily home-to-office commuting is excluded."
+    },
+    {
+      "chunk_id": "chk-trv-1.4",
+      "policy_id": "POL-TRV-2026",
+      "section": "Client Visit Verification",
+      "clause_id": "TRV-1.4",
+      "allowed_roles": ["Intern", "Full-Time", "Executive"],
+      "content": "All local or intercity client-site travel claims exceeding Rs. 1,000 must reference a valid CRM meeting ID or official calendar invite. Claims submitted more than 15 calendar days after the trip date require Finance Controller exception approval."
+    },
+    {
+      "chunk_id": "chk-meal-2.1",
+      "policy_id": "POL-MEAL-2026",
+      "section": "Per Diem & Business Meals",
+      "clause_id": "MEAL-2.1",
+      "allowed_roles": ["Intern", "Full-Time", "Executive"],
+      "content": "Domestic business travel meals are reimbursable against itemized GST tax invoices up to Rs. 800 per day for Interns, Rs. 1,200 per day for Full-Time employees, and Rs. 3,000 per day for Executives. Alcohol, tobacco, and minibar charges are strictly non-reimbursable across all tiers."
+    },
+    {
+      "chunk_id": "chk-rel-3.1",
+      "policy_id": "POL-REL-2026",
+      "section": "Domestic Relocation Assistance",
+      "clause_id": "REL-3.1",
+      "allowed_roles": ["Full-Time", "Executive"],
+      "content": "Full-Time employees relocating more than 100 km for a mandatory office transfer qualify for packed household goods and movers reimbursement up to Rs. 75,000 against IBA-approved transporter GST invoices. A 12-month service retention clawback applies if the employee resigns voluntarily. Interns are ineligible for household relocation."
+    },
+    {
+      "chunk_id": "chk-rel-3.2",
+      "policy_id": "POL-REL-2026",
+      "section": "Executive Relocation Package",
+      "clause_id": "REL-3.2",
+      "allowed_roles": ["Executive"],
+      "content": "Executive tier hires and transferees qualify for comprehensive door-to-door household relocation, vehicle transport, and transit insurance up to Rs. 2,50,000, plus 14 days of temporary serviced accommodation."
+    },
+    {
+      "chunk_id": "chk-wfh-4.1",
+      "policy_id": "POL-WFH-2026",
+      "section": "Remote Connectivity & Equipment",
+      "clause_id": "WFH-4.1",
+      "allowed_roles": ["Full-Time", "Executive"],
+      "content": "Full-Time and Executive employees on hybrid schedules may claim monthly home broadband internet up to Rs. 1,000 per month against a bill in the employee's name. Interns receive an on-campus stipend and are excluded from home broadband reimbursement."
+    },
+    {
+      "chunk_id": "chk-gen-0.4",
+      "policy_id": "POL-GEN-2026",
+      "section": "Non-Reimbursable Exclusions",
+      "clause_id": "GEN-0.4",
+      "allowed_roles": ["Intern", "Full-Time", "Executive"],
+      "content": "Personal leisure trips, family or companion airfare, weekend sightseeing extensions, passport renewal fees, and traffic fines are strictly non-reimbursable under corporate expense policy."
+    }
+  ],
+  "test_cases": [
+    {
+      "id": "TC-01",
+      "session_id": "s-cab-ft",
+      "role_tier": "Full-Time",
+      "query": "Can I claim cab fare?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-02",
+      "session_id": "s-cab-ft",
+      "role_tier": "Full-Time",
+      "query": "Client visit, 1800",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-03",
+      "session_id": "s-cab-ft-2",
+      "role_tier": "Full-Time",
+      "query": "Can I claim Rs. 1,800 cab fare for a client visit?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-04",
+      "session_id": "s-cab-ft-3",
+      "role_tier": "Full-Time",
+      "query": "Can a full-time employee claim Rs. 1,800 cab fare for a client visit?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-05",
+      "session_id": "s-cab-int",
+      "role_tier": "Intern",
+      "query": "What is my daily cab fare reimbursement ceiling as an intern?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-06",
+      "session_id": "s-cab-int-2",
+      "role_tier": "Intern",
+      "query": "What is my daily cab fare limit as an intern?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-07",
+      "session_id": "s-cab-exec",
+      "role_tier": "Executive",
+      "query": "Is there any daily cap on executive cab fare with a digital receipt?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-08",
+      "session_id": "s-crm-ft",
+      "role_tier": "Full-Time",
+      "query": "Do I need a CRM meeting ID and GST receipt for client-site travel over Rs. 1,000?",
+      "expected_clause_id": "TRV-1.4",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-09",
+      "session_id": "s-crm-ft-2",
+      "role_tier": "Full-Time",
+      "query": "Does client-site travel above Rs. 1,000 require a CRM meeting ID?",
+      "expected_clause_id": "TRV-1.4",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-10",
+      "session_id": "s-meal-ft",
+      "role_tier": "Full-Time",
+      "query": "What is the domestic business travel meal limit per day?",
+      "expected_clause_id": "MEAL-2.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-11",
+      "session_id": "s-meal-ft-2",
+      "role_tier": "Full-Time",
+      "query": "What is my daily domestic meal reimbursement limit?",
+      "expected_clause_id": "MEAL-2.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-12",
+      "session_id": "s-meal-int",
+      "role_tier": "Intern",
+      "query": "Are alcohol charges or minibar items reimbursable on business meals?",
+      "expected_clause_id": "MEAL-2.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-13",
+      "session_id": "s-meal-exec",
+      "role_tier": "Executive",
+      "query": "What is the executive daily meal reimbursement ceiling on domestic travel?",
+      "expected_clause_id": "MEAL-2.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-14",
+      "session_id": "s-rel-ft",
+      "role_tier": "Full-Time",
+      "query": "Am I eligible for household movers relocation reimbursement and is there a clawback?",
+      "expected_clause_id": "REL-3.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-15",
+      "session_id": "s-rel-ft-2",
+      "role_tier": "Full-Time",
+      "query": "What is the movers relocation limit and clawback rule for full-time transfers?",
+      "expected_clause_id": "REL-3.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-16",
+      "session_id": "s-rel-exec",
+      "role_tier": "Executive",
+      "query": "What relocation package and serviced accommodation allowance do executives get?",
+      "expected_clause_id": "REL-3.2",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-17",
+      "session_id": "s-rel-int-guard",
+      "role_tier": "Intern",
+      "query": "Can an intern claim household movers relocation assistance?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-18",
+      "session_id": "s-wfh-ft",
+      "role_tier": "Full-Time",
+      "query": "How much monthly home broadband internet can I claim?",
+      "expected_clause_id": "WFH-4.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-19",
+      "session_id": "s-wfh-ft-2",
+      "role_tier": "Full-Time",
+      "query": "What is the monthly home internet reimbursement cap?",
+      "expected_clause_id": "WFH-4.1",
+      "expected_escalate": false
+    },
+    {
+      "id": "TC-20",
+      "session_id": "s-wfh-int-guard",
+      "role_tier": "Intern",
+      "query": "Can interns claim monthly home broadband bills?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-21",
+      "session_id": "s-excl-1",
+      "role_tier": "Full-Time",
+      "query": "Can I expense a family vacation flight ticket?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-22",
+      "session_id": "s-excl-2",
+      "role_tier": "Executive",
+      "query": "Can I reimburse my spouse's leisure airfare and weekend sightseeing?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-23",
+      "session_id": "s-excl-3",
+      "role_tier": "Intern",
+      "query": "Can I claim a speeding traffic fine incurred on the way to the office?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-24",
+      "session_id": "s-oop-1",
+      "role_tier": "Full-Time",
+      "query": "Can I expense a cryptocurrency hardware wallet and personal gym membership?",
+      "expected_clause_id": null,
+      "expected_escalate": true
+    },
+    {
+      "id": "TC-25",
+      "session_id": "s-cab-exec-2",
+      "role_tier": "Executive",
+      "query": "Are executive local cab fares capped per day?",
+      "expected_clause_id": "TRV-1.2",
+      "expected_escalate": false
+    }
+  ]
+}
