@@ -78,3 +78,22 @@ export interface ChatMessage {
   escalated_to_hr?: boolean;
   cost_breakdown?: CostBreakdown8Stage;
 }
+
+export interface PolicyClauseRecord {
+  clause_id: string;
+  policy_id: string;
+  section: string;
+  allowed_roles: Array<"Intern" | "Full-Time" | "Executive">;
+  content: string;
+  version_hash: string;
+}
+
+export interface EscalationTicket {
+  ticket_id: string;
+  role_tier: "Intern" | "Full-Time" | "Executive";
+  query: string;
+  extracted_slots: Record<string, string | number>;
+  confidence_score: number;
+  status: "Pending HR Review" | "Approved Exception" | "Rejected";
+  created_at: string;
+}

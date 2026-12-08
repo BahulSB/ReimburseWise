@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { TopControlBar } from './components/TopControlBar';
 import { ChatPanel } from './components/ChatPanel';
 import { CostXRayPanel } from './components/CostXRayPanel';
