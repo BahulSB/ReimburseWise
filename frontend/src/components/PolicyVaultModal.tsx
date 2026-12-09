@@ -43,9 +43,9 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
 
     const newHash = `POL-2026.4-REV${policies.length + 1}`;
     const record: PolicyClauseRecord = {
-      clause_id: clauseId.trim(),
-      policy_id: policyId.trim(),
-      section: section.trim(),
+      clause_id: clauseId.trim() || `POL-${policies.length + 1}`,
+      policy_id: policyId.trim() || "POL-CUSTOM-2026",
+      section: section.trim() || "Custom HR Policy",
       allowed_roles: roles,
       content: content.trim(),
       version_hash: newHash,
@@ -53,14 +53,19 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
 
     try {
       if (isLiveApi) {
-        await fetch(`${apiBaseUrl}/api/policies/ingest`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(record),
-        });
+        try {
+          await fetch(`${apiBaseUrl}/api/policies/ingest`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(record),
+          });
+        } catch {
+          // Backend not running yet; fall back cleanly to local UI state
+        }
       }
       onPolicyAdded(record, newHash);
       setContent("");
+      setClauseId(`TRV-1.${policies.length + 3}`);
     } finally {
       setSubmitting(false);
     }
@@ -77,6 +82,7 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800"
           >
@@ -93,19 +99,19 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
               value={clauseId}
               onChange={(e) => setClauseId(e.target.value)}
               placeholder="Clause ID (e.g. TRV-1.9)"
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
             />
             <input
               value={policyId}
               onChange={(e) => setPolicyId(e.target.value)}
               placeholder="Policy ID (e.g. POL-TRV-2026)"
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
             />
             <input
               value={section}
               onChange={(e) => setSection(e.target.value)}
               placeholder="Section Title"
-              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs"
+              className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
             />
           </div>
           <textarea
@@ -113,7 +119,7 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
             onChange={(e) => setContent(e.target.value)}
             rows={2}
             placeholder="Enter policy rule text (e.g., Full-Time and Executive employees may claim up to Rs. 1,500 for domestic airport lounge access...)"
-            className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs"
+            className="mt-3 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-slate-100"
           />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2 text-xs">
@@ -125,8 +131,8 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
                   onClick={() => toggleRole(r)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                     roles.includes(r)
-                      ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/40"
-                      : "bg-slate-800 text-slate-400 border border-slate-700"
+                      ? "border border-emerald-500/40 bg-emerald-500/20 text-emerald-300"
+                      : "border border-slate-700 bg-slate-800 text-slate-400"
                   }`}
                 >
                   {r}
@@ -135,7 +141,7 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
             </div>
             <button
               type="submit"
-              disabled={submitting || !content.trim()}
+              disabled={submitting || !content.trim() || roles.length === 0}
               className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-40"
             >
               {submitting ? "Indexing..." : "Ingest & Bump Version Hash"}
@@ -146,7 +152,7 @@ export const PolicyVaultModal: React.FC<PolicyVaultModalProps> = ({
         <div className="mt-5 space-y-2.5">
           {policies.map((p) => (
             <div
-              key={p.clause_id}
+              key={`${p.clause_id}-${p.version_hash}`}
               className="rounded-xl border border-slate-800 bg-slate-950/50 p-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
