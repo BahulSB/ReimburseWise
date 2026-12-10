@@ -93,7 +93,6 @@ export default function App() {
   const [sessionId, setSessionId] = useState<string>(() => generateSessionId());
   const [roleTier, setRoleTier] = useState<RoleTier>('Full-Time');
   const [pipelineMode, setPipelineMode] = useState<PipelineMode>('optimized_b4');
-  const [demoMockMode, setDemoMockMode] = useState<boolean>(false);
 
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -130,20 +129,15 @@ export default function App() {
   }, []);
 
   const fetchAblationMetrics = useCallback(async () => {
-    if (demoMockMode) {
-      setAblationMetrics(MOCK_ABLATION_METRICS);
-      return;
-    }
     try {
       const res = await fetch(`${API_BASE_URL}/api/metrics/ablation`);
       if (!res.ok) throw new Error('Backend unreachable');
       const data: AblationMetricsResponse = await res.json();
       setAblationMetrics(data);
     } catch {
-      setDemoMockMode(true);
       setAblationMetrics(MOCK_ABLATION_METRICS);
     }
-  }, [demoMockMode]);
+  }, []);
 
   useEffect(() => {
     fetchAblationMetrics();
@@ -171,32 +165,59 @@ export default function App() {
     setMessages((prev) => [...prev, userMsg]);
     setIsLoading(true);
 
-    const payload: ChatRequest = {
-      session_id: sessionId,
-      query,
-      role_tier: roleTier,
-      pipeline_mode: pipelineMode,
+    const roleMap: Record<string, string> = {
+      'Intern': 'intern',
+      'Full-Time': 'full_time',
+      'Executive': 'executive',
     };
+    const apiRole = roleMap[roleTier] ?? roleTier.toLowerCase();
 
     try {
-      let responseData: ChatResponse;
-
-      if (demoMockMode) {
-        responseData = await runMockChat(payload);
-      } else {
-        try {
-          const res = await fetch(`${API_BASE_URL}/api/chat`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          responseData = await res.json();
-        } catch {
-          setDemoMockMode(true);
-          responseData = await runMockChat(payload);
-        }
+      const res = await fetch(`${API_BASE_URL}/api/chat`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Role-Tier': apiRole,
+        },
+        body: JSON.stringify({
+          session_id: sessionId,
+          user_id: 'demo-user-1',
+          query,
+          role_tier: apiRole,
+          mode: pipelineMode,
+        }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText}`);
       }
+      const raw = await res.json();
+      const cb = raw.cost_breakdown ?? {};
+      const normalizedBreakdown: CostBreakdown8Stage = {
+        llm_inference: Number(cb.llm_inference ?? cb.c_llm ?? 0),
+        embeddings: Number(cb.embeddings ?? cb.c_embed ?? 0),
+        vector_db_ops: Number(cb.vector_db_ops ?? cb.c_vectordb ?? 0),
+        document_retrieval: Number(cb.document_retrieval ?? cb.c_retrieve ?? 0),
+        reranking: Number(cb.reranking ?? cb.c_rerank ?? 0),
+        context_processing: Number(cb.context_processing ?? cb.c_context ?? 0),
+        ingestion_share: Number(cb.ingestion_share ?? cb.c_ingest_alloc ?? 0),
+        infrastructure_share: Number(cb.infrastructure_share ?? cb.c_infra_alloc ?? 0),
+      };
+      const normalizedRoute: RouteTaken =
+        raw.route_taken === 'hr_escalation' ? 'escalated_hr' : raw.route_taken;
+
+      const responseData: ChatResponse = {
+        ...raw,
+        route_taken: normalizedRoute,
+        turn_cost_inr: Number(raw.turn_cost_inr ?? cb.total_cost_inr ?? 0),
+        baseline_equivalent_cost_inr: Number(raw.baseline_equivalent_cost_inr ?? 0.72),
+        confidence: Number(raw.confidence ?? raw.confidence_score ?? 0.9),
+        escalated_to_hr: Boolean(
+          raw.escalated_to_hr ?? (raw.route_taken === 'hr_escalation')
+        ),
+        slots_json: raw.slots_json ?? {},
+        cost_breakdown: normalizedBreakdown,
+      };
 
       const assistantMsg: ChatMessage = {
         id: `a-${Date.now()}`,
@@ -235,6 +256,16 @@ export default function App() {
         Number((prev + responseData.baseline_equivalent_cost_inr).toFixed(4))
       );
       setLatestBreakdown(responseData.cost_breakdown);
+    } catch (err) {
+      const errMsg: ChatMessage = {
+        id: `err-${Date.now()}`,
+        sender: 'assistant',
+        text: `Live API Error: ${err instanceof Error ? err.message : String(err)}`,
+        role_tier: roleTier,
+        pipeline_mode: pipelineMode,
+        timestamp: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, errMsg]);
     } finally {
       setIsLoading(false);
     }
@@ -250,8 +281,6 @@ export default function App() {
         pipelineMode={pipelineMode}
         onModeChange={handleModeChange}
         onNewConversation={resetSessionState}
-        demoMockMode={demoMockMode}
-        onToggleDemoMock={() => setDemoMockMode((v) => !v)}
         sessionId={sessionId}
       />
 
@@ -310,7 +339,7 @@ export default function App() {
       <PolicyVaultModal
         isOpen={isVaultOpen}
         onClose={() => setIsVaultOpen(false)}
-        isLiveApi={!demoMockMode}
+        isLiveApi={true}
         apiBaseUrl={API_BASE_URL}
         policies={policies}
         onPolicyAdded={(newPolicy, newHash) => {

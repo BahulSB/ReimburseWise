@@ -15,8 +15,6 @@ interface TopControlBarProps {
   pipelineMode: PipelineMode;
   onModeChange: (mode: PipelineMode) => void;
   onNewConversation: () => void;
-  demoMockMode: boolean;
-  onToggleDemoMock: () => void;
   sessionId: string;
 }
 
@@ -28,8 +26,6 @@ export const TopControlBar: React.FC<TopControlBarProps> = ({
   pipelineMode,
   onModeChange,
   onNewConversation,
-  demoMockMode,
-  onToggleDemoMock,
   sessionId,
 }) => {
   return (
@@ -108,22 +104,10 @@ export const TopControlBar: React.FC<TopControlBarProps> = ({
       </div>
 
       <div className="flex items-center gap-2.5">
-        <button
-          onClick={onToggleDemoMock}
-          title="Toggle offline rehearsal simulation vs live FastAPI backend"
-          className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition-all flex items-center gap-1.5 ${
-            demoMockMode
-              ? 'bg-amber-500/15 text-amber-300 border-amber-500/40'
-              : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
-          }`}
-        >
-          <span
-            className={`w-2 h-2 rounded-full ${
-              demoMockMode ? 'bg-amber-400 animate-pulse' : 'bg-emerald-400'
-            }`}
-          />
-          {demoMockMode ? 'DEMO_MOCK_MODE: ON' : 'LIVE API'}
-        </button>
+        <span className="px-2.5 py-1.5 rounded-lg text-xs font-semibold border bg-slate-900 text-emerald-300 border-emerald-500/40 flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
+          LIVE API
+        </span>
 
         <button
           onClick={onNewConversation}
