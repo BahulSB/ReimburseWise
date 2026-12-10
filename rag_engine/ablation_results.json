@@ -1,0 +1,78 @@
+{
+  "policy_version": "HR-POL-2026.4-REV2",
+  "total_eval_turns": 25,
+  "variants": {
+    "B0": {
+      "variant": "B0",
+      "label": "B0 (Baseline (Pro + Top-12 + Raw History))",
+      "avg_cost_per_turn_inr": 0.016,
+      "cache_hit_rate_pct": 0.0,
+      "citation_accuracy_pct": 76.0,
+      "recall_at_3_pct": 76.0,
+      "avg_latency_ms": 172,
+      "p95_latency_ms": 280
+    },
+    "B4": {
+      "variant": "B4",
+      "label": "B4 (+ Role-Scoped Semantic Cache (Full))",
+      "avg_cost_per_turn_inr": 0.02,
+      "cache_hit_rate_pct": 8.0,
+      "citation_accuracy_pct": 92.0,
+      "recall_at_3_pct": 92.0,
+      "avg_latency_ms": 365,
+      "p95_latency_ms": 512
+    },
+    "all_stages": {
+      "B0": {
+        "variant": "B0",
+        "label": "B0 (Baseline (Pro + Top-12 + Raw History))",
+        "avg_cost_per_turn_inr": 0.016,
+        "cache_hit_rate_pct": 0.0,
+        "citation_accuracy_pct": 76.0,
+        "recall_at_3_pct": 76.0,
+        "avg_latency_ms": 172,
+        "p95_latency_ms": 280
+      },
+      "B1": {
+        "variant": "B1",
+        "label": "B1 (+ Hybrid RRF + Rerank Top-3 + Gate)",
+        "avg_cost_per_turn_inr": 0.02,
+        "cache_hit_rate_pct": 0.0,
+        "citation_accuracy_pct": 84.0,
+        "recall_at_3_pct": 92.0,
+        "avg_latency_ms": 229,
+        "p95_latency_ms": 309
+      },
+      "B2": {
+        "variant": "B2",
+        "label": "B2 (+ Tiered Flash/Pro Complexity Router)",
+        "avg_cost_per_turn_inr": 0.02,
+        "cache_hit_rate_pct": 0.0,
+        "citation_accuracy_pct": 84.0,
+        "recall_at_3_pct": 92.0,
+        "avg_latency_ms": 237,
+        "p95_latency_ms": 357
+      },
+      "B3": {
+        "variant": "B3",
+        "label": "B3 (+ Slot Rewriter + Sentence Pruning)",
+        "avg_cost_per_turn_inr": 0.02,
+        "cache_hit_rate_pct": 0.0,
+        "citation_accuracy_pct": 92.0,
+        "recall_at_3_pct": 92.0,
+        "avg_latency_ms": 365,
+        "p95_latency_ms": 497
+      },
+      "B4": {
+        "variant": "B4",
+        "label": "B4 (+ Role-Scoped Semantic Cache (Full))",
+        "avg_cost_per_turn_inr": 0.02,
+        "cache_hit_rate_pct": 8.0,
+        "citation_accuracy_pct": 92.0,
+        "recall_at_3_pct": 92.0,
+        "avg_latency_ms": 365,
+        "p95_latency_ms": 512
+      }
+    }
+  }
+}
